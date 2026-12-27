@@ -1,0 +1,19 @@
+{
+  "name": "Roach Spy: PANIC!",
+  "short_name": "Roach Spy",
+  "description": "A chaotic 3D multiplayer hide-and-seek party game for 2–6 friends. Blend in with the roaches, grab the crumbs, dodge the slipper.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#120b08",
+  "background_color": "#120b08",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

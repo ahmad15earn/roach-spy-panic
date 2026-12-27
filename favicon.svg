@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf5c"/>
+      <stop offset="0.55" stop-color="#ffb52e"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
+    </linearGradient>
+    <linearGradient id="bug" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1b12"/>
+      <stop offset="1" stop-color="#120b08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#fff4dc" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff4dc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#120b08"/>
+  <rect x="6" y="6" width="52" height="52" rx="13.5" fill="url(#bg)" stroke="#120b08" stroke-width="3"/>
+  <circle cx="32" cy="29" r="22" fill="url(#glow)"/>
+  <g fill="#120b08" fill-opacity="0.14">
+    <circle cx="14" cy="48" r="1.6"/><circle cx="20" cy="48" r="1.6"/><circle cx="26" cy="48" r="1.6"/>
+    <circle cx="14" cy="42" r="1.6"/><circle cx="20" cy="42" r="1.6"/>
+  </g>
+  <g stroke="#120b08" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M27.2 20.6c-3.6-4-7.8-5.8-12-6"/>
+    <path d="M36.8 20.6c3.6-4 7.8-5.8 12-6"/>
+    <path d="M23.6 29.4 14.4 24M21.8 36.6H12.4M25.4 44.6l-7.8 6.6"/>
+    <path d="M40.4 29.4 49.6 24M42.2 36.6h9.4M38.6 44.6l7.8 6.6"/>
+  </g>
+  <path d="M32 18.8c7.2 0 12.2 5.6 12.2 13 0 8.6-4.9 16-12.2 19.4-7.3-3.4-12.2-10.8-12.2-19.4 0-7.4 5-13 12.2-13Z" fill="url(#bug)" stroke="#120b08" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M32 20.8v28.4M32 30.4c3.4-1.2 6.4-4.2 8-7.6M32 30.4c-3.4-1.2-6.4-4.2-8-7.6" fill="none" stroke="#ffb52e" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="28.2" cy="16.8" r="2.2" fill="#ffb52e"/>
+  <circle cx="35.8" cy="16.8" r="2.2" fill="#ffb52e"/>
+  <circle cx="28.2" cy="16.8" r="0.9" fill="#120b08"/>
+  <circle cx="35.8" cy="16.8" r="0.9" fill="#120b08"/>
+</svg>

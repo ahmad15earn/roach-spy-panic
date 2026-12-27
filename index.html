@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#120d0b" />
+    <meta name="description" content="Roach Spy: PANIC! — a chaotic 3D hide-and-seek party game for 2–6 friends. Blend in as a Hider, hunt spies as a Seeker, dodge the giant slipper!" />
+    <title>Roach Spy: PANIC! — 3D Party Hide &amp; Seek</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:title" content="Roach Spy: PANIC!" />
+    <meta property="og:description" content="You’re a tiny spy among giant slippers. A 3D party hide-and-seek game for 2–6 friends." />
+    <script type="module" crossorigin src="./assets/index-BXTQVmq6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DbW7MKDy.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="stage" aria-label="Roach Spy PANIC 3D arena"></canvas>
+      <div class="stage-grain" aria-hidden="true"></div>
+
+      <!-- ============================ LOADING ============================ -->
+      <section id="screen-loading" class="screen is-active" aria-live="polite">
+        <div class="load-card">
+          <div class="load-kicker">NOW ENTERING</div>
+          <h2 id="load-map">THE ARENA</h2>
+          <p id="load-sub">Warming up the tiny spy cameras…</p>
+          <div class="load-bar"><div id="load-fill" class="load-fill"></div><span id="load-pct">0%</span></div>
+          <p id="load-tip" class="load-tip"></p>
+        </div>
+      </section>
+
+      <!-- ============================ MENU ============================ -->
+      <section id="screen-menu" class="screen">
+        <div class="menu-panel">
+          <header class="brand">
+            <div class="brand-badge"><span class="dot"></span> 2–6 PLAYERS · ONLINE PARTY · 3D ROACH HEIST</div>
+            <h1 class="logo" aria-label="Roach Spy: PANIC!">
+              <span class="logo-top"><span class="logo-roach" id="logo-roach"></span> ROACH SPY:</span>
+              <span class="logo-big">PANIC<span class="logo-bang">!</span></span>
+            </h1>
+            <p class="tagline">You’re a tiny spy among giant slippers.</p>
+          </header>
+
+          <div class="menu-actions">
+            <button id="btn-solo" class="btn btn-amber btn-xl btn-hero">
+              <span class="btn-ico" data-icon="play"></span>
+              <span class="btn-copy"><b>PLAY SOLO</b><small>vs cheeky CPU roaches</small></span>
+              <span class="btn-arrow" data-icon="arrowRight"></span>
+            </button>
+            <div class="menu-row">
+              <button id="btn-create" class="btn btn-red btn-lg"><span class="btn-ico" data-icon="users"></span><b>CREATE ROOM</b></button>
+              <button id="btn-join" class="btn btn-ink btn-lg"><span class="btn-ico" data-icon="link"></span><b>JOIN ROOM</b></button>
+            </div>
+            <div id="join-drawer" class="join-drawer" hidden>
+              <label for="join-code">ENTER 5-LETTER ROOM CODE</label>
+              <div class="join-row">
+                <input id="join-code" class="code-input" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+                <button id="btn-join-go" class="btn btn-amber"><b>LET ME IN</b></button>
+              </div>
+              <p id="join-error" class="join-error" role="alert" hidden></p>
+            </div>
+            <div class="menu-row">
+              <button id="btn-tutorial" class="btn btn-ink"><span class="btn-ico" data-icon="gamepad"></span><b>20s TUTORIAL</b></button>
+              <button id="btn-howto" class="btn btn-ink"><span class="btn-ico" data-icon="book"></span><b>HOW TO PLAY</b></button>
+            </div>
+          </div>
+
+          <div class="arena-pick">
+            <div class="arena-head"><span>TONIGHT’S ARENA</span><span id="arena-tags" class="arena-tags"></span></div>
+            <div id="map-picker" class="map-picker" role="radiogroup" aria-label="Choose arena"></div>
+          </div>
+
+          <div class="menu-strip">
+            <div class="who"><span class="who-label">PLAYING AS</span><b id="profile-name">Sneaky Rani</b><button id="btn-rename" class="mini-btn" aria-label="Change nickname">EDIT</button></div>
+            <div class="menu-strip-btns">
+              <button id="btn-credits" class="link-btn">Model credits</button>
+              <button id="btn-mute-menu" class="btn btn-icon" aria-label="Toggle sound"><span data-icon="speaker"></span></button>
+              <button id="btn-settings" class="btn btn-icon" aria-label="Settings"><span data-icon="gear"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="menu-side" aria-hidden="true">
+          <div class="side-card side-hider">
+            <span class="role-chip hider">HIDER</span>
+            <b>Blend in. Eat 3 crumbs.</b>
+            <p>Match the NPC roaches, sniff out a Seeker to start the chase — or outlast the 90s clock.</p>
+          </div>
+          <div class="side-card side-seeker">
+            <span class="role-chip seeker">SEEKER</span>
+            <b>3 guesses. Don’t miss.</b>
+            <p>Catch the spy among 9 NPC roaches. Wrong accusation = −10 seconds and a very smug bug.</p>
+          </div>
+          <div class="ticker"><span class="ticker-dot"></span><span id="menu-ticker">Danger: giant slipper at 27s · bug spray at 59s</span></div>
+        </aside>
+      </section>
+
+      <!-- ============================ LOBBY ============================ -->
+      <section id="screen-lobby" class="screen">
+        <div id="lobby-card" class="lobby-card">
+          <header class="lobby-head">
+            <button id="btn-lobby-back" class="btn btn-icon" aria-label="Leave lobby"><span data-icon="arrowLeft"></span></button>
+            <div class="lobby-title">
+              <span class="kicker">PRIVATE PARTY NEST</span>
+              <h2>ROOM <span id="lobby-code">-----</span></h2>
+            </div>
+            <button id="btn-copy-code" class="btn btn-amber"><span data-icon="copy"></span><b>COPY CODE</b></button>
+          </header>
+          <div class="lobby-grid">
+            <div class="lobby-left">
+              <div class="lobby-label"><span>ROACHES IN THE NEST</span><span id="lobby-count">1/6</span></div>
+              <ul id="lobby-players" class="lobby-players"></ul>
+              <div class="lobby-cpu-row host-only">
+                <button id="btn-add-cpu" class="btn btn-ink btn-sm"><span data-icon="plus"></span><b>ADD CPU ROACH</b></button>
+                <button id="btn-del-cpu" class="btn btn-ink btn-sm"><span data-icon="minus"></span><b>REMOVE CPU</b></button>
+              </div>
+              <p id="lobby-role-preview" class="lobby-preview"></p>
+            </div>
+            <div class="lobby-right">
+              <div class="setup-group">
+                <label>ROUNDS</label>
+                <div id="lobby-rounds" class="seg host-only" data-setting="rounds">
+                  <button data-v="1">1</button><button data-v="3" class="is-on">3</button><button data-v="5">5</button>
+                </div>
+              </div>
+              <div class="setup-group">
+                <label>SEEKERS PER ROUND</label>
+                <div id="lobby-seekers" class="seg host-only" data-setting="seekers">
+                  <button data-v="auto" class="is-on">AUTO</button><button data-v="1">1</button><button data-v="2">2</button>
+                </div>
+              </div>
+              <p id="lobby-hint" class="lobby-hint"></p>
+              <button id="btn-start" class="btn btn-amber btn-xl host-only"><span data-icon="play"></span><b>START GAME</b></button>
+              <button id="btn-share" class="btn btn-ink"><span data-icon="link"></span><b>COPY INVITE LINK</b></button>
+              <p id="lobby-wait" class="lobby-wait" hidden>Waiting for the host to hit start…</p>
+              <div id="lobby-score" class="lobby-score" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ HUD ============================ -->
+      <section id="hud" class="hud" hidden>
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="pill pill-map"><span data-icon="map"></span><span id="hud-map">BATHROOM</span></div>
+            <div class="pill pill-mode" id="hud-mode">ROUND 1/3</div>
+            <div class="pill pill-net" id="hud-net">SOLO</div>
+          </div>
+          <div class="timer-wrap" id="timer-wrap">
+            <div class="phase-ribbon" id="phase-ribbon">SNEAK PHASE</div>
+            <div class="timer" id="hud-timer">1:30</div>
+            <div class="timer-sub" id="hud-timer-sub">WRONG ACCUSATION −10s</div>
+          </div>
+          <div class="hud-right">
+            <div class="role-card" id="role-card">
+              <span class="role-chip" id="role-chip">HIDER</span>
+              <div class="role-info"><b id="role-title">Blend in!</b><span id="role-goal">Eat 3 crumbs</span></div>
+              <div class="pips" id="role-pips"></div>
+            </div>
+            <button id="btn-mute-hud" class="btn btn-icon hud-icon" aria-label="Toggle sound"><span data-icon="speaker"></span></button>
+            <button id="btn-pause" class="btn btn-icon hud-icon" aria-label="Pause"><span data-icon="pause"></span></button>
+          </div>
+        </div>
+
+        <div id="hud-alert" class="hud-alert" hidden><span class="alert-ico" data-icon="info"></span><span id="hud-alert-text"></span></div>
+
+        <div id="toast-zone" class="toast-zone" aria-live="polite"></div>
+
+        <div class="hud-bottom">
+          <div class="hud-bottom-left">
+            <div class="scoreboard-mini" id="scoreboard-mini"></div>
+            <div class="mission-card" id="mission-card">
+              <div class="mission-head">
+                <span id="mission-label">CRUMB MISSION</span>
+                <span id="mission-count">0/3</span>
+              </div>
+              <div class="mission-dots" id="mission-dots"></div>
+              <button id="btn-power" class="power-slot" disabled>
+                <span class="power-ico" id="power-ico"></span>
+                <span class="power-text"><b id="power-name">NO POWER-UP</b><small id="power-desc">Grab one off the floor</small></span>
+                <kbd>Q</kbd>
+              </button>
+            </div>
+          </div>
+          <div class="hud-bottom-right">
+            <div class="hud-buttons">
+              <button id="btn-fly" class="btn btn-ink hud-btn">
+                <span class="btn-ico" data-icon="bolt"></span>
+                <span class="btn-txt"><b>FLY</b><small id="fly-hint">READY</small></span>
+                <kbd>SPACE</kbd>
+              </button>
+              <button id="btn-target" class="btn btn-ink hud-btn">
+                <span class="btn-ico" data-icon="target"></span>
+                <span class="btn-txt"><b>TARGET</b><small id="target-name">none</small></span>
+                <kbd>TAB</kbd>
+              </button>
+              <button id="btn-accuse" class="btn btn-red hud-btn hud-btn-main" disabled>
+                <span class="btn-ico" data-icon="eye"></span>
+                <span class="btn-txt"><b id="accuse-label">ACCUSE</b><small id="accuse-hint">pick a roach</small></span>
+                <kbd>F</kbd>
+              </button>
+              <button id="btn-view" class="btn btn-ink hud-btn">
+                <span class="btn-ico" data-icon="camera"></span>
+                <span class="btn-txt"><b>VIEW</b><small id="view-hint">FLOOR</small></span>
+                <kbd>V</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="joystick" class="joystick" aria-hidden="true"><div id="joystick-knob" class="joystick-knob"></div></div>
+
+        <div id="tutorial-card" class="tutorial-card" hidden>
+          <div class="tut-top"><span id="tut-step">STEP 1/5</span><span class="tut-timer" id="tut-timer">20s left</span><button id="btn-tut-skip" class="mini-btn">SKIP</button></div>
+          <div class="tut-body"><span class="tut-ico" id="tut-ico"></span><div><b id="tut-title"></b><p id="tut-text"></p></div></div>
+          <div class="tut-progress"><div id="tut-fill"></div></div>
+        </div>
+
+        <div id="turn-banner" class="turn-banner" hidden>
+          <div class="turn-inner">
+            <small id="turn-small">YOUR ROLE</small>
+            <b id="turn-role">HIDER</b>
+            <span id="turn-text"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ OVERLAY / MODALS ============================ -->
+      <div id="overlay" class="overlay" hidden>
+        <!-- SETTINGS -->
+        <div id="modal-settings" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="modal-card card-settings">
+            <header class="modal-head">
+              <div><span class="kicker">MAKE IT YOURS</span><h3 id="settings-title">SETTINGS</h3></div>
+              <button class="btn btn-icon modal-close" data-close="modal-settings" aria-label="Close"><span data-icon="x"></span></button>
+            </header>
+            <div class="set-row">
+              <label for="set-volume"><span>Sound volume</span><b id="set-volume-val">80%</b></label>
+              <input id="set-volume" type="range" min="0" max="100" step="1" value="80" />
+            </div>
+            <div class="set-row">
+              <label for="set-sens"><span>Look sensitivity</span><b id="set-sens-val">1.0×</b></label>
+              <input id="set-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+            </div>
+            <div class="set-toggle-row">
+              <label class="switch-line"><span><b>Music</b><small>Sneaky heist soundtrack</small></span><input id="set-music" type="checkbox" checked /><i class="switch"></i></label>
+              <label class="switch-line"><span><b>Mute all sound</b><small>Silence everything</small></span><input id="set-mute" type="checkbox" /><i class="switch"></i></label>
+            </div>
+            <div class="set-row">
+              <label><span>Graphics quality</span><small>Lower it if your phone gets warm</small></label>
+              <div id="set-quality" class="seg" data-setting="quality">
+                <button data-v="auto">AUTO</button><button data-v="high">HIGH</button><button data-v="medium">MEDIUM</button><button data-v="low">LOW</button>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button id="btn-credits-from-settings" class="link-btn">Model credits &amp; licenses</button>
+              <button class="btn btn-amber modal-close" data-close="modal-settings"><b>DONE</b></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOW TO PLAY -->
+        <div id="modal-howto" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="howto-title">
+          <div class="modal-card card-howto">
+            <header class="modal-head">
+              <div><span class="kicker">SPY SCHOOL IN 30 SECONDS</span><h3 id="howto-title">HOW TO PLAY</h3></div>
+              <button class="btn btn-icon modal-close" data-close="modal-howto" aria-label="Close"><span data-icon="x"></span></button>
+            </header>
+            <div class="howto-grid">
+              <div class="howto-card hider-card">
+                <span class="role-chip hider">YOU’RE A HIDER</span>
+                <ul>
+                  <li><b>Blend in</b> with 9 NPC roaches. Walk, stop, clean your antennae. NPCs never fly!</li>
+                  <li><b>Eat 3 glowing crumbs</b> → +1 point. Don’t get caught snacking.</li>
+                  <li><b>Unmask a real Seeker</b> (F) to start the chase. Sniff an NPC or fellow Hider → 12s cooldown.</li>
+                  <li>Survive until the timer hits zero and your whole team wins.</li>
+                </ul>
+              </div>
+              <div class="howto-card seeker-card">
+                <span class="role-chip seeker">YOU’RE A SEEKER</span>
+                <ul>
+                  <li>Watch for suspicious roaches: <b>flying, wall-climbing, munching crumbs, panicking weirdly</b>.</li>
+                  <li><b>3 guesses.</b> Select a roach (tap it or TAB) and <b>ACCUSE (F)</b>. A wrong guess costs <b>−10 seconds</b> and triggers a 5s cooldown.</li>
+                  <li>A correct guess catches that Hider and starts the <b>CHASE</b> — sprint into Hiders to jail them.</li>
+                  <li>Catch every Hider before time runs out to win the round.</li>
+                </ul>
+              </div>
+              <div class="howto-card power-card">
+                <span class="role-chip">POWER-UPS · HIDERS ONLY</span>
+                <div class="power-list" id="howto-powers"></div>
+              </div>
+              <div class="howto-card danger-card">
+                <span class="role-chip seeker">DANGERS &amp; CONTROLS</span>
+                <p><b>0:27 Giant Slipper</b> — a red warning ring appears, then SMACK. Anyone under it is squished and stunned for 2s.</p>
+                <p><b>0:59 Bug Spray</b> — a drifting toxic cloud slows and stuns Hiders inside it.</p>
+                <div class="keys">
+                  <span><kbd>WASD</kbd> move</span><span><kbd>Drag</kbd> look</span><span><kbd>Space</kbd> fly burst</span><span><kbd>Q</kbd> power-up</span><span><kbd>Tab</kbd> target</span><span><kbd>F</kbd> accuse / unmask</span><span><kbd>V</kbd> camera</span><span><kbd>Esc</kbd> pause</span>
+                </div>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <span class="foot-note">Online rooms hold 2–6 friends. Roles rotate every round. Highest total score wins!</span>
+              <button class="btn btn-amber modal-close" data-close="modal-howto"><b>GOT IT</b></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CREDITS -->
+        <div id="modal-credits" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="credits-title">
+          <div class="modal-card card-credits">
+            <header class="modal-head">
+              <div><span class="kicker">THANKS, ARTISTS</span><h3 id="credits-title">MODEL CREDITS</h3></div>
+              <button class="btn btn-icon modal-close" data-close="modal-credits" aria-label="Close"><span data-icon="x"></span></button>
+            </header>
+            <pre id="credits-body" class="credits-body"></pre>
+            <div class="modal-foot"><span class="foot-note">All sounds and music are synthesized live in your browser with WebAudio.</span><button class="btn btn-amber modal-close" data-close="modal-credits"><b>CLOSE</b></button></div>
+          </div>
+        </div>
+
+        <!-- RENAME -->
+        <div id="modal-rename" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rename-title">
+          <div class="modal-card card-small">
+            <header class="modal-head">
+              <div><span class="kicker">SECRET AGENT IDENTITY</span><h3 id="rename-title">NICKNAME</h3></div>
+              <button class="btn btn-icon modal-close" data-close="modal-rename" aria-label="Close"><span data-icon="x"></span></button>
+            </header>
+            <label class="field-label" for="rename-input">Up to 14 characters. Make it sneaky.</label>
+            <input id="rename-input" class="text-input" maxlength="14" placeholder="Sneaky Rani" autocomplete="off" spellcheck="false" />
+            <div class="modal-foot">
+              <button id="btn-rename-dice" class="btn btn-ink"><span data-icon="refresh"></span><b>RANDOM</b></button>
+              <button id="btn-rename-save" class="btn btn-amber"><span data-icon="check"></span><b>SAVE</b></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSE -->
+        <div id="modal-pause" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="modal-card card-small card-pause">
+            <header class="modal-head">
+              <div><span class="kicker">HOLD THAT POSE</span><h3 id="pause-title">PAUSED</h3></div>
+            </header>
+            <p id="pause-note" class="pause-note">Solo game paused. Take a breath — the slipper will wait.</p>
+            <div class="pause-btns">
+              <button id="btn-resume" class="btn btn-amber btn-lg"><span data-icon="play"></span><b>RESUME</b></button>
+              <button id="btn-pause-settings" class="btn btn-ink btn-lg"><span data-icon="gear"></span><b>SETTINGS</b></button>
+              <button id="btn-pause-howto" class="btn btn-ink btn-lg"><span data-icon="book"></span><b>HOW TO PLAY</b></button>
+              <button id="btn-leave-game" class="btn btn-red btn-lg"><span data-icon="logout"></span><b>LEAVE MATCH</b></button>
+            </div>
+            <p id="pause-net-note" class="pause-net-note" hidden>Online matches keep running while this menu is open!</p>
+          </div>
+        </div>
+
+        <!-- RECAP / FINAL -->
+        <div id="modal-recap" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="recap-title">
+          <div class="modal-card card-recap" id="recap-card">
+            <header class="recap-head">
+              <div class="recap-headline">
+                <span class="kicker" id="recap-kicker">ROUND 1 COMPLETE</span>
+                <h3 id="recap-title">HIDERS WIN!</h3>
+                <p id="recap-quip" class="recap-quip"></p>
+              </div>
+              <div class="recap-mascot" id="recap-mascot" aria-hidden="true"><span></span></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-replay">
+                <div class="replay-top"><span class="kicker">WHERE WAS THE HIDER?</span><span id="replay-time" class="replay-time">0.0s / 0.0s</span></div>
+                <div class="replay-wrap"><canvas id="replay-canvas"></canvas></div>
+                <div class="replay-controls">
+                  <button id="btn-replay-toggle" class="btn btn-amber btn-sm"><span data-icon="pause"></span><b>PLAY</b></button>
+                  <button id="btn-replay-restart" class="btn btn-ink btn-sm"><span data-icon="refresh"></span><b>REPLAY</b></button>
+                  <div class="replay-legend"><span class="lg hider"></span>Hider <span class="lg seeker"></span>Seeker <span class="lg ex"></span>Mistake</div>
+                </div>
+              </div>
+              <div class="recap-side">
+                <div class="recap-board-head"><span class="kicker" id="recap-board-title">ROUND SCOREBOARD</span><span id="recap-round-chip" class="chip">ROUND 1</span></div>
+                <ol id="recap-board" class="recap-board"></ol>
+                <div id="recap-stats" class="recap-stats"></div>
+              </div>
+            </div>
+            <footer class="recap-foot" id="recap-foot">
+              <div class="recap-next"><span id="recap-next-text">Next round starts in…</span><b id="recap-timer"></b></div>
+              <div class="recap-actions">
+                <button id="btn-recap-again" class="btn btn-amber"><span data-icon="refresh"></span><b>PLAY AGAIN</b></button>
+                <button id="btn-recap-continue" class="btn btn-amber"><span data-icon="arrowRight"></span><b>NEXT ROUND</b></button>
+                <button id="btn-recap-menu" class="btn btn-ink"><span data-icon="home"></span><b>MAIN MENU</b></button>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+
+      <div id="net-loading" class="net-loading" hidden><span class="spinner"></span><span id="net-loading-text">Connecting…</span></div>
+      <div id="rotate-note" class="rotate-note" hidden><span data-icon="refresh"></span><b>Rotate to landscape for the full bug’s-eye view!</b></div>
+    </div>
+  </body>
+</html>
