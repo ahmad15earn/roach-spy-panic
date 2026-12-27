@@ -196,20 +196,26 @@ await step('solo: starts 4-roach match as Seeker with 9 NPCs, 8 crumbs, pickups,
 
 await step('solo: WASD moves the roach', async () => {
   const a = await readLocal(page);
-  await page.keyboard.down('KeyW');
-  await sleep(700);
-  await page.keyboard.up('KeyW');
+  // Hold the key and poll until the roach has actually moved: under software GL the page can drop to
+  // a few fps, and the sim advances at most 0.1s per frame, so a fixed 450ms tap can be borderline.
+  const holdUntil = async (key, from, minDist, label) => {
+    await page.keyboard.down(key);
+    let cur = from, dist = 0;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 5000) {
+      await sleep(150);
+      cur = await readLocal(page);
+      dist = Math.hypot(cur.x - from.x, cur.z - from.z);
+      if (dist >= minDist) break;
+    }
+    await page.keyboard.up(key);
+    assert(dist >= minDist, `${label} (${dist.toFixed(2)})`);
+    return cur;
+  };
+  const b = await holdUntil('KeyW', a, 0.36, 'W moved roach');
   await sleep(180);
-  const b = await readLocal(page);
-  const distW = Math.hypot(b.x - a.x, b.z - a.z);
-  assert(distW > 0.35, `W moved roach (${distW.toFixed(2)})`);
-  await page.keyboard.down('KeyA');
-  await sleep(450);
-  await page.keyboard.up('KeyA');
+  await holdUntil('KeyA', b, 0.21, 'A strafed roach');
   await sleep(180);
-  const c = await readLocal(page);
-  const distA = Math.hypot(c.x - b.x, c.z - b.z);
-  assert(distA > 0.2, `A strafed roach (${distA.toFixed(2)})`);
 });
 
 await step('solo: Space triggers the 1.3s fly burst (cooldown starts)', async () => {
